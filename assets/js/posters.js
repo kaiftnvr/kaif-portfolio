@@ -1,17 +1,20 @@
-/* Posters section: seven posters move left to right. They fade in from the left edge, are fully visible at the centre and fade out at the right edge, then start again. */
+/* Posters section: each row of posters drifts sideways. A poster fades in at one edge, is fully visible at the centre and fades out at the other edge. The first row moves left to right, a row with data-dir="-1" moves right to left. */
 (function(){
-var st=document.getElementById('pStage');if(!st)return;
-var im=[].slice.call(st.querySelectorAll('.pp')),N=im.length,W=0,pw=0,raf=0,vis=true,vt=0,last=0,
+function row(st){
+var DIR=st.getAttribute('data-dir')==='-1'?-1:1;
+var im=[].slice.call(st.querySelectorAll('.pp')),N=im.length,W=0,pw=0,slot=0,L=0,mob=false,raf=0,vis=true,vt=0,last=0,
  RM=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches,SLOT_SECONDS=2.6,HOVER_SCALE=1.45,hov=-1,leaveT=0,settleT=0;
 function size(){
- W=st.clientWidth;pw=Math.max(96,Math.min(230,W*.17));
+ W=st.clientWidth;mob=W<720;
+ pw=mob?Math.round(W*.5):Math.max(96,Math.min(230,W*.17));
+ slot=mob?W*.42:W/N;L=mob?slot*N:W;
  st.style.height=Math.round(pw*4/3+90)+'px';
  im.forEach(function(e){e.style.width=pw+'px';});
 }
 function draw(t){
- var slot=W/N,off=t*slot/SLOT_SECONDS;
+ var off=DIR*t*slot/SLOT_SECONDS;
  for(var i=0;i<N;i++){
-  var xc=(((i+.5)*slot+off)%W+W)%W,p=xc/W,o=1-Math.pow(Math.abs(2*p-1),2.4),s=.8+.2*o,z=Math.round(o*100),e=im[i],live=o>=.15;
+  var xc=mob?(((W/2+(i-(N-1)/2)*slot+off)%L+L)%L):(((i+.5)*slot+off)%W+W)%W,p=xc/W,o=Math.max(0,1-Math.pow(Math.abs(2*p-1),2.4)),s=.8+.2*o,z=Math.round(o*100),e=im[i],live=o>=.15;
   if(hov>=0){
    if(i===hov){s=HOVER_SCALE;o=1;z=300;var hw=pw*s/2;xc=Math.max(hw,Math.min(W-hw,xc));live=true;}
    else{o*=.4;}
@@ -47,4 +50,6 @@ size();draw(0);
 window.addEventListener('resize',function(){size();draw(vt);});
 if('IntersectionObserver' in window){new IntersectionObserver(function(en){vis=en[0].isIntersecting;if(vis)kick();}).observe(st);}else{kick();}
 kick();
+}
+[].slice.call(document.querySelectorAll('.pstage')).forEach(row);
 })();
