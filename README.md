@@ -41,4 +41,4 @@ or `python3 -m http.server 3000` and open http://localhost:3000.
 - Projects and their pages: the `P`, `C` and `CFG` objects at the top of `assets/js/main.js`.
 - CV page text: the `DATA` array at the top of `assets/js/cv.js`.
 - CV download: replace `assets/Kaif_Tanveer_CV.pdf`.
-- Behance link: set `CFG.behance` in `assets/js/main.js` to the direct profile URL.
+- Behance link: `CFG.behance` in `assets/js/main.js`.

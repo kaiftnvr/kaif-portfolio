@@ -161,3 +161,9 @@ a,button,.row,.btn,.chips li,.tt,.fi svg{transition-timing-function:var(--ease)}
 .stretch:focus-visible{outline:none}
 .stretch:focus-visible::after{outline:2px solid var(--ink);outline-offset:-2px;border-radius:20px}
 .card .act{position:relative;z-index:2}
+
+/* posters folder: small thumbnails, 7 per row, two rows */
+.gallery.g7{grid-template-columns:repeat(7,1fr);gap:12px}
+.gallery.g7 img{width:100%;max-width:none!important;aspect-ratio:3/4;object-fit:cover;transition:transform .2s var(--ease)}
+.gallery.g7 img:hover{transform:translateY(-4px)}
+@media (max-width:819px){.gallery.g7{grid-template-columns:repeat(4,1fr);gap:8px}}
