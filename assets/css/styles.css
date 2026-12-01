@@ -167,3 +167,8 @@ a,button,.row,.btn,.chips li,.tt,.fi svg{transition-timing-function:var(--ease)}
 .gallery.g7 img{width:100%;max-width:none!important;aspect-ratio:3/4;object-fit:cover;transition:transform .2s var(--ease)}
 .gallery.g7 img:hover{transform:translateY(-4px)}
 @media (max-width:819px){.gallery.g7{grid-template-columns:repeat(4,1fr);gap:8px}}
+
+/* motion page: videos */
+.vid{margin:0;width:100%;max-width:1100px}
+.vid video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#000}
+.vid figcaption{font:400 14px var(--m);color:var(--mute);margin-top:10px}
