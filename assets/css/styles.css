@@ -184,3 +184,40 @@ a,button,.row,.btn,.chips li,.tt,.fi svg{transition-timing-function:var(--ease)}
 html.is-loading{overflow:hidden}
 html.is-loading h1 i,html.is-loading .me,html.is-loading .reel,html.is-loading .reel b{animation-play-state:paused}
 @media (prefers-reduced-motion:reduce){#loader .logo{animation:none;opacity:1}}
+
+/* portfolio order: summary, experience, posters, self-directed, work, services, skills, education */
+#summary,#experience,#selfdir,#skills,#education{min-height:0}
+.rt{font-weight:600;letter-spacing:-.02em}
+.rt span{display:block;margin-top:6px;font:400 14px/1.4 var(--m);color:var(--mute)}
+.bl{margin:0;padding-left:1.1em;max-width:52ch}
+.bl li{margin:0 0 .7em;line-height:1.45}
+#experience .cols .ship{align-self:start;grid-template-columns:1fr}
+.sub{margin:-24px 0 32px;font:400 14px/1.5 var(--m);color:var(--mute)}
+.skl{display:grid;grid-template-columns:minmax(110px,220px) 1fr;gap:24px clamp(20px,4vw,56px);max-width:1000px}
+.skl dt,.skl dd{margin:0}
+.skl dt{font:500 14px/1.5 var(--m);color:var(--mute)}
+.skl dd{color:var(--ink);max-width:62ch}
+.skl dd strong{font-weight:600}
+@media (max-width:600px){.skl{grid-template-columns:1fr;gap:4px}.skl dd{margin-bottom:20px}}
+
+/* copy rewrite: hero, section headings, expertise, contact */
+#work,#experiences,#expertise,#about,#toolkit{min-height:0}
+#work{padding-bottom:24px}
+#posters{border-top:0;padding-top:24px}
+#posters .pb{margin-top:40px}
+#experiences{border-top:0;padding-top:24px}
+.rolel{margin:20px 0 0}
+.lede .tag{font-size:clamp(1.4rem,2.6vw,2.2rem);line-height:1.15;letter-spacing:-.02em;font-weight:600;max-width:24ch}
+.lede .sub2{margin-top:16px;font-size:clamp(1rem,1.4vw,1.15rem);line-height:1.5;color:var(--mute);max-width:52ch}
+.sh{margin:48px 0 8px;font:500 14px/1.4 var(--m);color:var(--mute)}
+.sh2{margin:0 0 20px;font-size:clamp(1.6rem,3.4vw,3rem);line-height:1.05;letter-spacing:-.03em;font-weight:600;max-width:20ch}
+.pl{margin:0 0 1.1em;max-width:52ch;font-size:clamp(1.05rem,1.5vw,1.3rem);line-height:1.45}
+.pl.lead{font-size:clamp(1.15rem,2vw,1.6rem);line-height:1.3;max-width:46ch;margin-bottom:0}
+#experiences .sh{margin-top:0}
+#experiences .ship{margin-top:32px}
+#expertise .hrow{margin-top:40px}
+#types .cats{margin-top:8px}
+.cta{margin:32px 0 20px;font-size:clamp(1.3rem,2.4vw,2rem);font-weight:600;letter-spacing:-.02em}
+.sig{margin:48px 0 0;font:400 14px/1.6 var(--m);color:var(--mute)}
+@media (min-width:821px){footer .wrap{justify-content:space-between}}
+#types .pl.lead{margin-bottom:28px}
