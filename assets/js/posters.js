@@ -11,9 +11,9 @@ var im=[].slice.call(st.querySelectorAll('.pp')),N=im.length,W=0,pw=0,slot=0,L=0
 im.forEach(function(e){e.draggable=false;});
 function size(){
  W=st.clientWidth;mob=W<720;
- pw=mob?Math.round(W*.5):Math.max(96,Math.min(230,W*.17));
- slot=mob?W*.42:W/N;L=mob?slot*N:W;
- st.style.height=Math.round(pw*4/3+90)+'px';
+ pw=mob?Math.round(W*.42):Math.max(96,Math.min(230,W*.17));
+ slot=mob?W*.36:W/N;L=mob?slot*N:W;
+ st.style.height=Math.round(pw*4/3+(mob?28:40))+'px';
  im.forEach(function(e){e.style.width=pw+'px';});
 }
 function draw(){
