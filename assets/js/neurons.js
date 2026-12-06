@@ -45,8 +45,8 @@ function build(seed){
 function poster(c){
  var cols=[C.red,C.yellow,C.pink,C.blue,C.cyan,C.green],i;
  for(i=0;i<6;i++){c.fillStyle=cols[i];c.fillRect(36+i*26,LH-132,26,6);}
- c.fillStyle='#fff';c.font='600 30px "Bricolage Grotesque",Helvetica,Arial,sans-serif';c.fillText('Zoe.',36,LH-88);
- c.fillStyle='#9a9a9a';c.font='400 13px "Bricolage Grotesque",Helvetica,Arial,sans-serif';c.fillText('Neural network visual',36,LH-62);
+ c.fillStyle='#fff';c.font='700 30px -apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,Helvetica,Arial,sans-serif';c.fillText('Zoe.',36,LH-88);
+ c.fillStyle='#9a9a9a';c.font='300 13px -apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,Helvetica,Arial,sans-serif';c.fillText('Neural network visual',36,LH-62);
 }
 function seg(c,s){c.globalAlpha=.9;c.strokeStyle=s[4];c.lineWidth=s[5];c.beginPath();c.moveTo(s[0],s[1]);c.lineTo(s[2],s[3]);c.stroke();}
 function dot(c,d){c.fillStyle=d[3];c.globalAlpha=.16;c.beginPath();c.arc(d[0],d[1],d[2]*2.2,0,6.2832);c.fill();c.globalAlpha=.95;c.beginPath();c.arc(d[0],d[1],d[2],0,6.2832);c.fill();}

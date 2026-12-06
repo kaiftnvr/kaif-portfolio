@@ -1,5 +1,5 @@
 /* Kaif Tanveer, portfolio. Design tokens first, then layout, then pages. */
-:root{--bg:#f1efea;--ease:cubic-bezier(.2,.8,.2,1);--ink:#111110;--mute:#55534e;--line:#d3d0c7;--f:"Bricolage Grotesque","Helvetica Neue",Arial,sans-serif;--m:"DM Mono",ui-monospace,Menlo,monospace;--pad:clamp(20px,5vw,72px);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{--bg:#f1efea;--ease:cubic-bezier(.2,.8,.2,1);--ink:#111110;--mute:#55534e;--line:#d3d0c7;--f:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,"Helvetica Neue",Arial,sans-serif;--m:"DM Mono",ui-monospace,Menlo,monospace;--pad:clamp(20px,5vw,72px);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e0e0d;--ink:#f1efea;--mute:#a4a19a;--line:#2c2b28}}
 :root[data-theme="dark"]{--bg:#0e0e0d;--ink:#f1efea;--mute:#a4a19a;--line:#2c2b28}
 html{scroll-behavior:smooth;scroll-padding-top:env(safe-area-inset-top,0px)}
@@ -290,3 +290,36 @@ html.is-loading h1 i,html.is-loading .me,html.is-loading .reel,html.is-loading .
  .hrow .row{padding:14px;gap:8px}
  .hrow .row p{font-size:14px;line-height:1.45}
 }
+
+/* philosophy and process */
+#philosophy .cols p{max-width:52ch}
+#process .hrow{grid-template-columns:repeat(4,1fr);margin-top:40px}
+@media (max-width:1179px){#process .hrow{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:559px){#process .hrow{grid-template-columns:1fr}}
+
+/* typography: SF Pro on Apple devices (Inter elsewhere), bold headings, light text */
+body{font-weight:300}
+h1,h2,h3:not(.sh),h4,.sh2,.cta,.lede .tag{font-weight:700}
+
+/* motion: soft start, long smooth finish (Apple-style easing) */
+:root{--ease2:cubic-bezier(.28,.11,.32,1)}
+.mo .rv{opacity:0;transform:translateY(40px)}
+.mo .rv.in{opacity:1;transform:none;transition:opacity 1.2s var(--ease2),transform 1.2s var(--ease2)}
+.mo .card.rv .cimg img{transform:scale(1.12)}
+.mo .card.rv.in .cimg img{transform:none;transition:transform 1.8s var(--ease2)}
+.hrow li{transition:transform .6s var(--ease2)}
+.hrow li:hover{transform:translateY(-4px)}
+#top h1,#top .me,#top .lede{will-change:transform}
+@keyframes pageIn{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+#catpage,#projectpage,#contactpage,#cvpage{animation:pageIn .9s var(--ease2) backwards}
+.flds .fld{animation:pageIn .9s var(--ease2) backwards}
+.flds .fld:nth-child(2){animation-delay:.08s}.flds .fld:nth-child(3){animation-delay:.16s}.flds .fld:nth-child(4){animation-delay:.24s}.flds .fld:nth-child(5){animation-delay:.32s}
+.gallery > img,.vid{animation:pageIn 1.1s var(--ease2) backwards}
+#pBody p,#pTags,#pTitle{animation:pageIn 1s var(--ease2) backwards}
+#pTitle{animation-delay:.08s}#pBody p{animation-delay:.16s}
+@media (prefers-reduced-motion:reduce){#catpage,#projectpage,#contactpage,#cvpage,.flds .fld,.gallery > img,.vid,#pBody p,#pTags,#pTitle{animation:none!important}}
+/* more work buttons: number first, label left-aligned, arrow at the end */
+#types .cat{justify-content:flex-start;gap:20px;text-align:left}
+#types .cat span{min-width:24px}
+#types .cat::after{content:"\2192";margin-left:auto;font-weight:400;transition:transform .4s var(--ease2)}
+#types .cat:hover::after{transform:translateX(4px)}
