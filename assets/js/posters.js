@@ -64,7 +64,7 @@ st.addEventListener('pointermove',function(e){
  if(e.pointerId!==pid)return;
  if(!dragging){
   if(Math.abs(e.clientX-sx)<6)return;
-  dragging=true;vel=0;lastX=sx;
+  dragging=true;vel=0;lastX=sx;st.dataset.dragged='1';
   st.classList.add('drag');
   setHover(-1);
   if(raf){cancelAnimationFrame(raf);raf=0;}
@@ -79,7 +79,7 @@ function end(e){
  if(e.pointerId!==pid)return;
  pid=null;
  if(!dragging)return;
- dragging=false;st.classList.remove('drag');
+ dragging=false;st.classList.remove('drag');setTimeout(function(){delete st.dataset.dragged;},150);
  var a=samples[0],b=samples[samples.length-1],dtm=b[0]-a[0],v=0;
  if(dtm>10&&e.timeStamp-b[0]<80)v=(b[1]-a[1])/(dtm/1000);
  vel=RM?0:Math.max(-3500,Math.min(3500,v));
