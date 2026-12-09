@@ -176,14 +176,11 @@ a,button,.row,.btn,.chips li,.tt,.fi svg{transition-timing-function:var(--ease)}
 /* logo and loading screen */
 .logo{display:block;fill:currentColor}
 .nav .logo{height:34px;width:auto;aspect-ratio:873/694}
-#loader{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#0e0e0d;transition:opacity .6s var(--ease),visibility .6s;animation:loaderFallback .6s 6s forwards}
+#loader{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#0e0e0d;transition:opacity .6s var(--ease),visibility .6s;animation:loaderFallback .6s 10s forwards}
 #loader.out{opacity:0;visibility:hidden}
-#loader .logo{width:clamp(96px,16vw,160px);height:auto;aspect-ratio:873/694;fill:#fff;animation:glow 1.8s ease-in-out infinite}
-@keyframes glow{0%,100%{opacity:.3;filter:drop-shadow(0 0 3px rgba(255,255,255,.15))}50%{opacity:1;filter:drop-shadow(0 0 26px rgba(255,255,255,.9))}}
 @keyframes loaderFallback{to{opacity:0;visibility:hidden}}
 html.is-loading{overflow:hidden}
 html.is-loading h1 i,html.is-loading .me,html.is-loading .reel,html.is-loading .reel b{animation-play-state:paused}
-@media (prefers-reduced-motion:reduce){#loader .logo{animation:none;opacity:1}}
 
 /* portfolio order: summary, experience, posters, self-directed, work, services, skills, education */
 #summary,#experience,#selfdir,#skills,#education{min-height:0}
@@ -354,3 +351,11 @@ html.lb-open{overflow:hidden}
 img[data-p]{cursor:zoom-in}
 .pp[data-p]{cursor:grab}
 .lbback{justify-content:center}
+
+/* loading screen: the signature writes itself in white */
+#loader .sig{width:clamp(260px,52vw,640px);height:auto;display:block;overflow:visible}
+#loader .sigs path{stroke-dasharray:1;stroke-dashoffset:1;animation:sigDraw linear forwards}
+#loader .sigfill{opacity:0;animation:sigFill .5s ease-out forwards}
+@keyframes sigDraw{to{stroke-dashoffset:0}}
+@keyframes sigFill{to{opacity:1}}
+@media (prefers-reduced-motion:reduce){#loader .sigs path{animation:none;stroke-dashoffset:0}#loader .sigfill{animation:none;opacity:1}}
