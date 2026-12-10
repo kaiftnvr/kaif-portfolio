@@ -3,13 +3,26 @@
 var CFG={tannexSite:"https://www.tannexleather.com",behance:"https://www.behance.net/kaiftanveerxfx"};
 /* Folder icon (frosted glass front, papers behind). One instance per folder, so ids carry a suffix. */
 var FLAP='M40 56H100Q108 56 113 63L122 76Q127 83 135 83H196Q216 83 216 103V150Q216 168 198 168H42Q24 168 24 150V72Q24 56 40 56Z';
-function folderScene(u){
- return '<rect x="28" y="30" width="184" height="132" rx="16" fill="url(#bk'+u+')"/>'+
+function folderScene(u,im){
+ var back='<rect x="28" y="30" width="184" height="132" rx="16" fill="url(#bk'+u+')"/>';
+ if(im){
+  function pic(k,x,y,w,h,rot){var cx=x+w/2,cy=y+h/2;return '<g transform="rotate('+rot+' '+cx+' '+cy+')"><clipPath id="pc'+u+k+'"><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="6"/></clipPath><image href="'+im[k]+'" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" preserveAspectRatio="xMidYMid slice" clip-path="url(#pc'+u+k+')"/><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="6" fill="none" stroke="#fff" stroke-opacity=".35"/></g>';}
+  return back+pic(0,40,24,62,86,-5)+pic(2,158,38,52,76,4)+pic(1,98,28,66,88,0);
+ }
+ return back+
  '<g transform="rotate(-3 92 62)"><rect x="46" y="22" width="92" height="82" rx="8" fill="#f4f4f5"/><rect x="58" y="34" width="62" height="7" rx="3.5" fill="#d2d2d5"/><rect x="58" y="50" width="70" height="4" rx="2" fill="#e0e0e3"/><rect x="58" y="60" width="54" height="4" rx="2" fill="#e0e0e3"/></g>'+
  '<rect x="110" y="30" width="46" height="72" rx="7" fill="#ececee"/><rect x="118" y="42" width="30" height="4" rx="2" fill="#d6d6d9"/><rect x="118" y="54" width="22" height="4" rx="2" fill="#d6d6d9"/>'+
  '<rect x="152" y="42" width="42" height="62" rx="7" fill="#f6f6f7"/><rect x="160" y="54" width="26" height="4" rx="2" fill="#dcdce0"/><rect x="160" y="64" width="20" height="4" rx="2" fill="#dcdce0"/>';
 }
-function folderSVG(i){
+var FI={
+ cremm:['assets/img/folders/cremm-1.jpg','assets/img/folders/cremm-2.jpg','assets/img/folders/cremm-3.jpg'],
+ wallace:['assets/img/folders/wallace-1.jpg','assets/img/folders/wallace-2.jpg','assets/img/folders/wallace-3.jpg'],
+ hive:['assets/img/folders/hive-1.jpg','assets/img/folders/hive-2.jpg','assets/img/folders/hive-3.jpg'],
+ posters:['assets/img/folders/art-1.jpg','assets/img/folders/art-2.jpg','assets/img/folders/art-3.jpg'],
+ tannex:['assets/img/folders/tannex-1.jpg','assets/img/folders/tannex-2.jpg','assets/img/folders/tannex-3.jpg'],
+ dentora:['assets/img/folders/dentora-1.jpg','assets/img/folders/dentora-2.jpg','assets/img/folders/dentora-3.jpg']
+};
+function folderSVG(i,im){
  var u='f'+i;
  return '<svg viewBox="0 0 240 200" aria-hidden="true" focusable="false"><defs>'+
  '<linearGradient id="bk'+u+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e2e30"/><stop offset="1" stop-color="#151516"/></linearGradient>'+
@@ -17,7 +30,7 @@ function folderSVG(i){
  '<clipPath id="fc'+u+'"><path d="'+FLAP+'"/></clipPath>'+
  '<filter id="bl'+u+'" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="5"/></filter>'+
  '<filter id="sh'+u+'" x="-20%" y="-300%" width="140%" height="700%"><feGaussianBlur stdDeviation="6"/></filter>'+
- '<g id="sc'+u+'">'+folderScene(u)+'</g></defs>'+
+ '<g id="sc'+u+'">'+folderScene(u,im)+'</g></defs>'+
  '<ellipse cx="120" cy="182" rx="84" ry="8" fill="#000" opacity=".28" filter="url(#sh'+u+')"/>'+
  '<use href="#sc'+u+'"/>'+
  '<g clip-path="url(#fc'+u+')"><g filter="url(#bl'+u+')"><use href="#sc'+u+'"/></g></g>'+
@@ -35,7 +48,7 @@ var C={
  graphic:{t:"Graphic design projects",i:[],s:[["Cremm Coffee House","cremm"],["WALLACE","wallace"],["Hive","hive"],["Art Library","posters"]]},
  posters:{t:"Art Library",i:[],n:"Twenty-one visual compositions, in sequence",grid:7,pids:[1,2,3,4,5,6,7,15,16,17,18,19,20,21,8,9,10,11,12,13,14],imgs:["assets/img/posters/poster-1.jpg", "assets/img/posters/poster-2.jpg", "assets/img/posters/poster-3.jpg", "assets/img/posters/poster-4.jpg", "assets/img/posters/poster-5.jpg", "assets/img/posters/poster-6.jpg", "assets/img/posters/poster-7.jpg", "assets/img/posters/poster-15.jpg", "assets/img/posters/poster-16.jpg", "assets/img/posters/poster-17.jpg", "assets/img/posters/poster-18.jpg", "assets/img/posters/poster-19.jpg", "assets/img/posters/poster-20.jpg", "assets/img/posters/poster-21.jpg", "assets/img/posters/poster-8.jpg", "assets/img/posters/poster-9.jpg", "assets/img/posters/poster-10.jpg", "assets/img/posters/poster-11.jpg", "assets/img/posters/poster-12.jpg", "assets/img/posters/poster-13.jpg", "assets/img/posters/poster-14.jpg"],alts:["Poster for Terrain, personalized shoes: Go beyond the ordinary, find your wild side. A hiking boot in front of hikers on rocks", "Poster: A study in meat and heat, raw cut precision. Three slices of steak on a fork against an orange pattern", "Poster for Cetaphil Sun SPF 50+: a giant tube of sun gel on a beach with tiny sunbathers", "Poster for Lockwood Real Estate: a modern hillside house among trees, properties for sale", "Poster: Xbox Elite controller glowing green on a black background", "Poster for Tannex: a pair of brown leather Oxford shoes under the line about class", "Black Friday poster for Kross: 30% off on 27 November 2026, a model in a brown leather jacket and jeans", "Poster for a fitness and wellness brand: Train better, live stronger, with a red dumbbell on a cream background", "Poster for Design Studios: Design bigger, think bolder, with a yellow and navy statue head", "Poster for Matrix Network, global software system v2.0: a tall stack of server racks in red and navy halftone", "Poster for Quantum Intelligence, Aero.ai: a jet streaking through colourful light with layered yellow and cream type", "Poster for a university symposium: Think beyond limits, in maroon and cream with an open book, arches and a column", "Poster: Build, ship, scale, SaaS and cloud architecture, in white and red type on black with a wireframe sphere", "Poster for a cultural forum: Form and sound alive, in orange and indigo with a sculpted head and a trumpet", "Poster for Forza Horizon 5: a white sports car on a dirt road heading toward a hillside town", "Poster for The Crisis: a soldier crouching with a rifle in an orange dust storm", "Poster for Ghost of Yōtei: a lone samurai in a straw hat standing in frosted grass under blue light", "Poster for Sekiro Shadows Reborn: a close-up of a warrior's face, half in shadow and half lit red", "Poster for The Outlaws: a man in a vest and white jacket with smoke across his face", "Poster for 007 First Light: a man aiming a pistol with a Land Rover Defender driving behind him", "Poster for Uncharted 4, A Thief's End: two men on a motorbike with an armoured truck behind them"],bk:["graphic","Back to graphic design projects"]},
  brand:{t:"Brand identity projects",i:[],s:[["Cremm Coffee House","cremm"],["WALLACE","wallace"],["Hive","hive"]]},
- digital:{t:"Digital design projects",i:[],s:[["Tannex Leather","tannex"]]},
+ digital:{t:"Digital design projects",i:[],s:[["Tannex Leather","tannex"],["Dentora","dentora"]]},
  motion:{t:"Motion design projects",i:[],vids:[{t:"Kross Fit promo, 30 seconds",src:"assets/video/kross-fit-promo.mp4",poster:"assets/img/motion/kross-fit-promo.jpg",alt:"Kross Fit promo video, 30 seconds"},{t:"FIDES promo, 20 seconds",src:"assets/video/fides-promo.mp4",poster:"assets/img/motion/fides-promo.jpg",alt:"FIDES promo video, 20 seconds"}]},
  commercial:{t:"Commercial projects",i:[],s:[["Tannex Leather","tannex"]]},
  tech:{t:"Tech projects",i:[],s:[["Zoe","zoe"]]},
@@ -78,7 +91,7 @@ function r(){
   if(cat.grid)tiles(cg);
   (cat.vids||[]).forEach(function(v){var f=document.createElement('figure');f.className='vid';var vd=document.createElement('video');vd.controls=true;vd.preload='metadata';vd.playsInline=true;vd.poster=v.poster;vd.src=v.src;vd.setAttribute('aria-label',v.alt);var fc=document.createElement('figcaption');fc.textContent=v.t;f.appendChild(vd);f.appendChild(fc);cg.appendChild(f);});
   var sb=document.getElementById('cSub');sb.textContent='';sb.hidden=!cat.s;
-  (cat.s||[]).forEach(function(x,i){var a=document.createElement(x[1]?'a':'span');a.className=x[1]?'fld':'fld off';if(x[1])a.href='#'+x[1];var fi=document.createElement('span');fi.className='fi';fi.innerHTML=folderSVG(i);var fl=document.createElement('span');fl.className='fl';fl.textContent=x[0];a.appendChild(fi);a.appendChild(fl);sb.appendChild(a);});
+  (cat.s||[]).forEach(function(x,i){var a=document.createElement(x[1]?'a':'span');a.className=x[1]?'fld':'fld off';if(x[1])a.href='#'+x[1];var fi=document.createElement('span');fi.className='fi';fi.innerHTML=folderSVG(i,x[1]?FI[x[1]]:null);var fl=document.createElement('span');fl.className='fl';fl.textContent=x[0];a.appendChild(fi);a.appendChild(fl);sb.appendChild(a);});
   var bk=document.getElementById('cBack');bk.href='#'+(cat.bk?cat.bk[0]:'types');bk.textContent=cat.bk?cat.bk[1]:'Back to all types';
   window.scrollTo(0,0);
  }else if(pr){
