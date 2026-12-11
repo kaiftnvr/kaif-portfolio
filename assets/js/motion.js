@@ -4,7 +4,7 @@ if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matc
 var home=document.getElementById('home');if(!home||!('IntersectionObserver' in window))return;
 var html=document.documentElement;html.classList.add('mo');
 var SEL=['#home section:not(#top) .label','#home section:not(#top) h2','#home section:not(#top) .pl','#home section:not(#top) .sh','#home section:not(#top) .sh2',
- '#about .cols > div','#toolkit .skl dt','#toolkit .skl dd','#home .hrow li','#home .cats a','#experiences .card','#home section:not(#top) .btns','#posters .pb'].join(',');
+ '#about .cols > div','#toolkit .skl dt','#toolkit .skl dd','#home .hrow li','#home .cats a','#experiences .card','#home section:not(#top) .btns','#posters .pb','#philosophy .shot','#process .shot'].join(',');
 var els=[].slice.call(home.querySelectorAll(SEL));
 els.forEach(function(e){e.classList.add('rv');});
 var io=new IntersectionObserver(function(en){

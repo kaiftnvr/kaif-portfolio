@@ -397,3 +397,62 @@ img[data-p]{cursor:zoom-in}
  .gn .gl{padding-right:4px}
  .gn .tt{width:36px;height:36px;margin-left:0}
 }
+
+/* header: fully round ends */
+.gn{border-radius:999px;padding:0 10px 0 22px}
+.gn a{border-radius:999px}
+.gn .tt{border-radius:50%}
+@media (max-width:560px){.gn{border-radius:999px;padding:0 6px 0 14px}.gn a{padding:0 7px}}
+/* hero spacing without the ruler */
+.rolel{margin:20px 0 32px}
+@media (max-width:820px){.rolel{margin:18px 0 24px}}
+/* workspace photos */
+.shot{margin:0}
+.shot img{display:block;width:100%;height:auto;border-radius:14px}
+.shot figcaption{margin-top:10px;font:400 13px/1.4 var(--m);color:var(--mute)}
+.shots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:40px;align-items:start}
+.shots + .sub{margin:14px 0 28px}
+#philosophy .cols{align-items:center}
+@media (max-width:700px){.shots{grid-template-columns:1fr}}
+
+/* workspace photos shown whole, no captions */
+.shot img{aspect-ratio:3/4;object-fit:cover}
+.shots{margin-top:48px;margin-bottom:28px}
+#philosophy .cols{align-items:start}
+
+/* small, uncropped photos that fit beside the text */
+#philosophy .cols{grid-template-columns:1fr auto;align-items:center}
+#philosophy .shot{width:230px}
+.phead{display:flex;justify-content:space-between;align-items:flex-end;gap:32px}
+.phead .shot{flex:none;width:190px}
+.lr{display:flex;flex-direction:column;align-items:flex-end;gap:16px;text-align:right}
+.lr .shot{width:170px}
+.lr .fact{margin:0}
+@media (max-width:820px){
+ #philosophy .cols{grid-template-columns:1fr}
+ #philosophy .shot{width:min(58%,230px)}
+ .phead{flex-direction:column;align-items:flex-start;gap:20px}
+ .phead .shot{width:min(50%,190px)}
+ .lr{align-items:flex-start;text-align:left}
+ .lr .shot{width:min(44%,170px)}
+}
+
+/* hero: one large photo beside the name, fitted to the section with a margin */
+#top .herogrid{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:clamp(24px,4vw,64px);align-items:start}
+#top .herogrid h1{grid-column:1;grid-row:1;align-self:end;font-size:clamp(2.6rem,8.2vw,9rem)}
+#top .herogrid .me{grid-column:2;grid-row:1 / 4;align-self:center;width:min(40vw,54svh);aspect-ratio:3/4;border-radius:18px;background:transparent}
+#top .herogrid .me img{object-fit:cover;object-position:center;mix-blend-mode:normal;border-radius:18px}
+#top .herogrid .rolel{grid-column:1;grid-row:2}
+#top .herogrid .lede{grid-column:1;grid-row:3;grid-template-columns:1fr;gap:22px}
+#top .herogrid .fact{margin:0}
+@media (max-width:820px){
+ #top .herogrid{grid-template-columns:1fr}
+ #top .herogrid h1{grid-row:1}
+ #top .herogrid .me{grid-column:1;grid-row:2;width:min(80vw,58svh);margin:18px 0 0}
+ #top .herogrid .rolel{grid-row:3}
+ #top .herogrid .lede{grid-row:4}
+}
+/* photo sizes beside text */
+#philosophy .shot{width:270px}
+.phead .shot{width:220px}
+@media (max-width:820px){#philosophy .shot{width:min(62%,270px)}.phead .shot{width:min(56%,220px)}}
