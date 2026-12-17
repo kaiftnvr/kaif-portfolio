@@ -1,24 +1,24 @@
-/* Posters section: each row of posters drifts sideways on its own. A poster fades in at one edge, is fully visible at the centre
-   and fades out at the other edge. The first row moves left to right, a row with data-dir="-1" moves right to left.
-   Visitors can also grab a row with the mouse or a finger and drag it either way, or flick it to speed it up.
+/* Posters section: one row of posters drifts left to right. A poster fades in at one edge, is fully visible at the centre
+   and fades out at the other edge. Visitors can also grab the row with the mouse or a finger and drag it either way, or flick it to speed it up.
    When they let go, the row slows back down to its own speed and direction. */
 (function(){
 function row(st){
 var DIR=st.getAttribute('data-dir')==='-1'?-1:1;
 var im=[].slice.call(st.querySelectorAll('.pp')),N=im.length,W=0,pw=0,slot=0,L=0,mob=false,raf=0,vis=true,last=0,off=0,vel=0,
- RM=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches,SLOT_SECONDS=2.6,HOVER_SCALE=1.45,
+ RM=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches,SLOT_SECONDS=4.5,HOVER_SCALE=1.22,
  hov=-1,leaveT=0,settleT=0,dragging=false,pid=null,sx=0,lastX=0,samples=[];
 im.forEach(function(e){e.draggable=false;});
 function size(){
  W=st.clientWidth;mob=W<720;
- pw=mob?Math.round(W*.42):Math.max(96,Math.min(230,W*.17));
- slot=mob?W*.36:W/N;L=mob?slot*N:W;
- st.style.height=Math.round(pw*4/3+(mob?28:40))+'px';
+ /* big posters: the loop scrolls, so they don't all need to fit on screen */
+ pw=mob?Math.round(Math.min(W*.72,320)):Math.round(Math.max(300,Math.min(380,W*.26)));
+ slot=pw+(mob?20:28);L=slot*N;
+ st.style.height=Math.round(pw*4/3+(mob?32:48))+'px';
  im.forEach(function(e){e.style.width=pw+'px';});
 }
 function draw(){
  for(var i=0;i<N;i++){
-  var xc=mob?(((W/2+(i-(N-1)/2)*slot+off)%L+L)%L):(((i+.5)*slot+off)%W+W)%W,p=xc/W,o=Math.max(0,1-Math.pow(Math.abs(2*p-1),2.4)),s=.8+.2*o,z=Math.round(o*100),e=im[i],live=o>=.15;
+  var xc=W/2+(((i*slot+off)%L+L)%L)-L/2+slot/2,q=(xc-W/2)/(W/2+pw*.45),o=Math.max(0,1-Math.pow(Math.abs(q),2.2)),s=.88+.12*o,z=Math.round(o*100),e=im[i],live=o>=.15;
   if(hov>=0){
    if(i===hov){s=HOVER_SCALE;o=1;z=300;var hw=pw*s/2;xc=Math.max(hw,Math.min(W-hw,xc));live=true;}
    else{o*=.4;}
