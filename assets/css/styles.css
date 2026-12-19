@@ -644,3 +644,13 @@ img,video{max-width:100%}
 }
 
 @media (max-width:700px){#experiences .ship{grid-template-columns:1fr}}
+
+/* poster scroll-reveal: pinned black screen, posters appear one by one at random places */
+html{scrollbar-width:none;-ms-overflow-style:none}
+html::-webkit-scrollbar,body::-webkit-scrollbar{display:none;width:0;height:0}
+#posters{padding:0}
+.prtrack{position:relative;height:700vh;background:#000}
+.prstage{position:sticky;top:0;height:100vh;height:100svh;background:#000;overflow:hidden}
+.prp{position:absolute;display:block;height:auto;aspect-ratio:3/4;object-fit:cover;opacity:0;transform:scale(.82);transition:opacity .55s var(--ease),transform .55s var(--ease);box-shadow:0 18px 44px rgba(0,0,0,.65);will-change:opacity,transform;pointer-events:none}
+.prp.on{opacity:1;transform:scale(1)}
+@media (prefers-reduced-motion:reduce){.prp{transition:none}}
