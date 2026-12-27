@@ -335,7 +335,10 @@
         startAnim();
         return;
       }
-      var item = e.target.closest ? e.target.closest('.shelf-item') : null;
+      /* pointer capture retargets pointerup to the stage, so
+         e.target is never the poster — hit-test the point instead */
+      var hit = document.elementFromPoint(e.clientX, e.clientY);
+      var item = hit && hit.closest ? hit.closest('.shelf-item') : null;
       if (!item) return;
       var idx = +item.dataset.idx;
       if (idx === centreIdx()) {
@@ -1161,11 +1164,25 @@
       return null;
     }
     window.addEventListener('popstate', function (e) {
-      navLastHash = location.hash;
       var st = e.state;
       if (st && st.kaif) {
+        navLastHash = location.hash;
         if (st.navIndex > navCounter) navCounter = st.navIndex;
         navApply(st);
+        return;
+      }
+      /* A hash typed, pasted or clicked in the same tab fires
+         popstate (with no state) before hashchange. If that hash
+         names an overlay view, open it here — otherwise the
+         hashchange handler below would see the hash as already
+         handled and the folder would never open. */
+      var parsed = navParse(location.hash);
+      navLastHash = location.hash;
+      if (parsed) {
+        parsed.kaif = 1;
+        parsed.navIndex = ++navCounter;
+        history.replaceState(parsed, '', location.hash);
+        navApply(parsed);
       } else {
         /* an ordinary in-page anchor entry (Contact, Back to top):
            close any overlay, the browser restores the scroll spot */
@@ -1448,6 +1465,17 @@
         }
       }, 160);
     });
+    /* Back to top: the hero is position:sticky, so a plain #hero
+       anchor thinks it is already on screen and never scrolls —
+       scroll explicitly, and record it like other page entries */
+    var backToTop = document.querySelector('.site-foot a[href="#hero"]');
+    if (backToTop) {
+      backToTop.addEventListener('click', function (e) {
+        e.preventDefault();
+        navPush({ view: 'page', hash: '#hero' });
+        window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+      });
+    }
     navInit();
   })();
 ;
