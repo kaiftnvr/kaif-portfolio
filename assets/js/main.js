@@ -49,10 +49,11 @@
       if (lbState.cat !== activeCat) selectCategory(lbState.cat, lbState.idx);
       else goTo(lbState.idx);
     }
-    function openLightbox(ci, idx) {
+    function openLightbox(ci, idx, skipNav) {
       lbState.cat = ci;
       lbState.idx = idx;
       showLightbox();
+      if (!skipNav) navPushPoster(ci, idx);
       lightbox.hidden = false;
       requestAnimationFrame(function () { lightbox.classList.add('open'); });
       document.body.style.overflow = 'hidden';
@@ -68,16 +69,17 @@
       var n = CATS[lbState.cat].posters.length;
       lbState.idx = (lbState.idx + d + n) % n;
       showLightbox();
+      navReplacePoster(lbState.cat, lbState.idx);
     }
-    document.getElementById('lbClose').addEventListener('click', closeLightbox);
+    document.getElementById('lbClose').addEventListener('click', function () { navBack(); });
     document.getElementById('lbPrev').addEventListener('click', function () { stepLightbox(-1); });
     document.getElementById('lbNext').addEventListener('click', function () { stepLightbox(1); });
     lightbox.addEventListener('click', function (e) {
-      if (!e.target.closest('button')) closeLightbox();
+      if (!e.target.closest('button')) navBack();
     });
     document.addEventListener('keydown', function (e) {
       if (lightbox.hidden) return;
-      if (e.key === 'Escape') closeLightbox();
+      if (e.key === 'Escape') navBack();
       else if (e.key === 'ArrowLeft') stepLightbox(-1);
       else if (e.key === 'ArrowRight') stepLightbox(1);
     });
@@ -899,9 +901,10 @@
       });
       folderScroll.scrollTop = 0;
     }
-    function openFolder(i) {
+    function openFolder(i, skipNav) {
       var f = folderSet.folders[i];
       folderOpen = i;
+      if (!skipNav) navPush({ view: 'folder', set: FOLDER_SETS.indexOf(folderSet), folder: i });
       folderTitle.textContent = f.name;
       folderCrumb.textContent = folderSet.title;
       folderBackLabel.textContent = folderSet.title;
@@ -961,9 +964,10 @@
       folderScroll.scrollTop = 0;
       folderBack.focus();
     }
-    function openFolderPage(i, card) {
+    function openFolderPage(i, card, skipNav) {
       folderSet = FOLDER_SETS[i];
       folderOpen = null;
+      if (!skipNav) navPush({ view: 'card', set: i });
       folderReturnFocus = card || null;
       renderFolders();
       folderPage.hidden = false;
@@ -971,32 +975,18 @@
       requestAnimationFrame(function () { folderPage.classList.add('open'); });
       folderBack.focus();
     }
-    function closeFolderPage() {
+    function closeFolderPage(skipFocus) {
       folderPage.classList.remove('open');
       folderPage.hidden = true;
       document.body.style.overflow = '';
       folderSet = null;
       folderOpen = null;
-      if (folderReturnFocus) folderReturnFocus.focus();
+      if (!skipFocus && folderReturnFocus) folderReturnFocus.focus();
     }
-    folderBack.addEventListener('click', function () {
-      if (folderOpen !== null) {
-        folderOpen = null;
-        renderFolders();
-        var first = folderGrid.querySelector('.folder');
-        if (first) first.focus();
-      } else {
-        closeFolderPage();
-      }
-    });
+    folderBack.addEventListener('click', function () { navBack(); });
     document.addEventListener('keydown', function (e) {
       if (e.key !== 'Escape' || folderPage.hidden || !lightbox.hidden) return;
-      if (folderOpen !== null) {
-        folderOpen = null;
-        renderFolders();
-      } else {
-        closeFolderPage();
-      }
+      navBack();
     });
     document.querySelectorAll('.project-card[data-folders]').forEach(function (card) {
       var i = +card.dataset.folders;
@@ -1008,6 +998,230 @@
         }
       });
     });
+
+
+    /* ---------- browser history: back / forward ----------
+       Every overlay step (More projects card -> folder -> poster,
+       and the CV page) is a real history entry with its own hash,
+       e.g. #more-projects/graphic-design/real-estate/poster-37.
+       The browser back and forward buttons therefore step through
+       the same levels as the on-screen Back button and Escape,
+       and a refresh or a shared link reopens the same view.
+       The site is separate files (index.html + CSS + this JS);
+       the old bug was simply that these steps were never recorded
+       in history, so back had nowhere to go. */
+    var navCounter = 0;
+    var navLastHash = null;
+    function navSlug(text) {
+      return String(text).toLowerCase().replace(/&/g, 'and')
+        .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    }
+    function navHash(st) {
+      if (st.view === 'cv') return '#cv';
+      if (st.view === 'card') {
+        return '#more-projects/' + navSlug(FOLDER_SETS[st.set].title);
+      }
+      if (st.view === 'folder') {
+        return '#more-projects/' + navSlug(FOLDER_SETS[st.set].title) +
+               '/' + navSlug(FOLDER_SETS[st.set].folders[st.folder].name);
+      }
+      if (st.view === 'poster') {
+        var pid = CATS[st.cat].posters[st.idx];
+        if (st.from === 'folder') {
+          return '#more-projects/' + navSlug(FOLDER_SETS[st.set].title) +
+                 '/' + navSlug(FOLDER_SETS[st.set].folders[st.folder].name) +
+                 '/poster-' + pid;
+        }
+        return '#poster/' + navSlug(CATS[st.cat].name) + '/poster-' + pid;
+      }
+      return st.hash || '#work';
+    }
+    function navPush(st) {
+      st.kaif = 1;
+      st.navIndex = ++navCounter;
+      var hash = navHash(st);
+      history.pushState(st, '', hash);
+      navLastHash = hash;
+    }
+    function navPushPoster(ci, idx) {
+      var st = { view: 'poster', cat: ci, idx: idx, from: 'shelf' };
+      if (folderSet && folderOpen !== null && !folderPage.hidden) {
+        st.from = 'folder';
+        st.set = FOLDER_SETS.indexOf(folderSet);
+        st.folder = folderOpen;
+      }
+      navPush(st);
+    }
+    function navReplacePoster(ci, idx) {
+      var st = history.state;
+      if (!st || !st.kaif || st.view !== 'poster') return;
+      st.cat = ci;
+      st.idx = idx;
+      var hash = navHash(st);
+      history.replaceState(st, '', hash);
+      navLastHash = hash;
+    }
+    /* on-screen Back / Escape / close: go through history so the
+       forward button can bring the view back */
+    function navBack() {
+      var st = history.state;
+      if (st && st.kaif && st.navIndex > 0) {
+        history.back();
+        return;
+      }
+      /* landed here directly with no stack behind us: step to the
+         parent view and rewrite this entry to match */
+      var parent = { kaif: 1, view: 'page', hash: '#work', navIndex: 0 };
+      if (st && st.view === 'poster' && st.from === 'folder') {
+        parent = { kaif: 1, view: 'folder', set: st.set, folder: st.folder, navIndex: 0 };
+      } else if (st && st.view === 'folder') {
+        parent = { kaif: 1, view: 'card', set: st.set, navIndex: 0 };
+      }
+      history.replaceState(parent, '', navHash(parent));
+      navLastHash = navHash(parent);
+      navApply(parent);
+    }
+    function navApply(st) {
+      if (!st || !st.kaif || st.view === 'page') {
+        if (!lightbox.hidden) closeLightbox();
+        if (!folderPage.hidden) closeFolderPage(true);
+        if (!cvPage.hidden) closeCv(true);
+        document.body.style.overflow = '';
+        return;
+      }
+      if (st.view === 'cv') {
+        if (!lightbox.hidden) closeLightbox();
+        if (!folderPage.hidden) closeFolderPage(true);
+        if (cvPage.hidden) openCv(true);
+        return;
+      }
+      if (!cvPage.hidden) closeCv(true);
+      if (st.view === 'card') {
+        if (!lightbox.hidden) closeLightbox();
+        openFolderPage(st.set, null, true);
+        return;
+      }
+      if (st.view === 'folder') {
+        if (!lightbox.hidden) closeLightbox();
+        if (folderPage.hidden || folderSet !== FOLDER_SETS[st.set]) {
+          openFolderPage(st.set, null, true);
+        }
+        openFolder(st.folder, true);
+        return;
+      }
+      if (st.view === 'poster') {
+        if (st.from === 'folder') {
+          if (folderPage.hidden || folderSet !== FOLDER_SETS[st.set]) {
+            openFolderPage(st.set, null, true);
+          }
+          if (folderOpen !== st.folder) openFolder(st.folder, true);
+        } else if (!folderPage.hidden) {
+          closeFolderPage(true);
+        }
+        openLightbox(st.cat, st.idx, true);
+      }
+    }
+    function navParse(hash) {
+      var parts = String(hash || '').replace(/^#/, '').split('/')
+        .filter(function (x) { return x; });
+      if (parts[0] === 'cv' && parts.length === 1) return { view: 'cv' };
+      if (parts[0] === 'more-projects' && parts.length >= 2) {
+        var si = -1, fi = -1;
+        FOLDER_SETS.forEach(function (set, i) {
+          if (navSlug(set.title) === parts[1]) si = i;
+        });
+        if (si < 0) return null;
+        if (parts.length === 2) return { view: 'card', set: si };
+        FOLDER_SETS[si].folders.forEach(function (f, i) {
+          if (navSlug(f.name) === parts[2]) fi = i;
+        });
+        if (fi < 0 || FOLDER_SETS[si].folders[fi].soon) return null;
+        if (parts.length === 3) return { view: 'folder', set: si, folder: fi };
+        var cat = FOLDER_SETS[si].folders[fi].cat;
+        if (parts.length === 4 && typeof cat === 'number') {
+          var pid = parseInt(parts[3].replace(/^poster-/, ''), 10);
+          var idx = CATS[cat].posters.indexOf(pid);
+          if (idx >= 0) {
+            return { view: 'poster', from: 'folder', set: si, folder: fi,
+                     cat: cat, idx: idx };
+          }
+        }
+        return null;
+      }
+      if (parts[0] === 'poster' && parts.length === 3) {
+        var ci = -1;
+        CATS.forEach(function (c, i) {
+          if (navSlug(c.name) === parts[1]) ci = i;
+        });
+        if (ci < 0) return null;
+        var id = parseInt(parts[2].replace(/^poster-/, ''), 10);
+        var ix = CATS[ci].posters.indexOf(id);
+        if (ix >= 0) return { view: 'poster', from: 'shelf', cat: ci, idx: ix };
+      }
+      return null;
+    }
+    window.addEventListener('popstate', function (e) {
+      navLastHash = location.hash;
+      var st = e.state;
+      if (st && st.kaif) {
+        if (st.navIndex > navCounter) navCounter = st.navIndex;
+        navApply(st);
+      } else {
+        /* an ordinary in-page anchor entry (Contact, Back to top):
+           close any overlay, the browser restores the scroll spot */
+        navApply(null);
+      }
+    });
+    window.addEventListener('hashchange', function () {
+      if (location.hash === navLastHash) return; /* popstate handled it */
+      navLastHash = location.hash;
+      var st = navParse(location.hash);
+      if (st) {
+        st.kaif = 1;
+        st.navIndex = ++navCounter;
+        history.replaceState(st, '', location.hash);
+        navApply(st);
+      } else {
+        var page = { kaif: 1, view: 'page', hash: location.hash,
+                     navIndex: ++navCounter };
+        history.replaceState(page, '', location.hash || '#hero');
+        navApply(page);
+      }
+    });
+    function navInit() {
+      navLastHash = location.hash;
+      var st = navParse(location.hash);
+      if (st) st.kaif = 1;
+      if (!st) {
+        history.replaceState(
+          { kaif: 1, view: 'page', hash: location.hash, navIndex: 0 },
+          '', location.hash || location.pathname);
+        return;
+      }
+      /* direct link or refresh inside a folder: rebuild the stack
+         underneath (page -> card -> folder -> poster) so browser
+         back and forward walk the same levels as the clicks did */
+      var base = st.view === 'cv' ? '#professional-title'
+               : (st.view === 'poster' && st.from === 'shelf') ? '#gallery'
+               : '#work';
+      history.replaceState(
+        { kaif: 1, view: 'page', hash: base, navIndex: 0 }, '', base);
+      var chain = [];
+      if (st.view === 'folder' || (st.view === 'poster' && st.from === 'folder')) {
+        chain.push({ view: 'card', set: st.set });
+        chain.push({ view: 'folder', set: st.set, folder: st.folder });
+      } else if (st.view === 'card') {
+        chain.push({ view: 'card', set: st.set });
+      }
+      if (st.view === 'poster' || st.view === 'cv') chain.push(st);
+      chain.forEach(function (entry) {
+        entry.kaif = 1;
+        entry.navIndex = ++navCounter;
+        history.pushState(entry, '', navHash(entry));
+      });
+      navLastHash = location.hash;
+      navApply(st);
+    }
 
     /* ---------- Connect with Kaif: Email / WhatsApp / Instagram
        rise up from below the button ---------- */
@@ -1184,8 +1398,9 @@
       cvRaf = requestAnimationFrame(cvTick);
     }
 
-    function openCv() {
+    function openCv(skipNav) {
       setConnect(false);
+      if (!skipNav) navPush({ view: 'cv' });
       cvPage.hidden = false;
       document.body.style.overflow = 'hidden';
       cvBuild(true);
@@ -1199,21 +1414,21 @@
       requestAnimationFrame(function () { cvPage.classList.add('open'); });
       document.getElementById('cvBack').focus();
     }
-    function closeCv() {
+    function closeCv(skipFocus) {
       cvPage.classList.remove('open');
       cvPage.hidden = true;
       document.body.style.overflow = '';
       if (cvRaf) { cancelAnimationFrame(cvRaf); cvRaf = null; }
-      document.getElementById('viewCvBtn').focus();
+      if (!skipFocus) document.getElementById('viewCvBtn').focus();
     }
     document.getElementById('viewCvBtn').addEventListener('click', function (e) {
       e.preventDefault();
       openCv();
     });
-    document.getElementById('cvBack').addEventListener('click', closeCv);
+    document.getElementById('cvBack').addEventListener('click', function () { navBack(); });
     document.addEventListener('keydown', function (e) {
       if (e.key !== 'Escape') return;
-      if (!cvPage.hidden) closeCv();
+      if (!cvPage.hidden) navBack();
       else if (connectWrap.classList.contains('open')) setConnect(false);
     });
     cvStage.addEventListener('pointermove', function (e) {
@@ -1233,6 +1448,7 @@
         }
       }, 160);
     });
+    navInit();
   })();
 ;
   /* contact form: this page has no server, so the form composes
