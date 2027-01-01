@@ -209,6 +209,7 @@
                  aria-label="Podcast caption edit by Kaif Tanveer">
             Your browser does not support the video tag.
           </video>
+          <button type="button" class="video-play" data-for="podcastVideo" aria-label="Play podcast caption edit"><span aria-hidden="true">&#9654;</span></button>
           <figcaption>Podcast caption edit &middot; Short-form</figcaption>
         </figure>
         <figure class="video-frame rv">
@@ -217,6 +218,7 @@
                  aria-label="Real estate caption and motion graphics edit by Kaif Tanveer">
             Your browser does not support the video tag.
           </video>
+          <button type="button" class="video-play" data-for="captionVideo" aria-label="Play caption and motion edit"><span aria-hidden="true">&#9654;</span></button>
           <figcaption>Caption + motion edit &middot; Short-form</figcaption>
         </figure>
         <figure class="video-frame rv">
@@ -225,6 +227,7 @@
                  aria-label="Motion graphics explainer edit by Kaif Tanveer">
             Your browser does not support the video tag.
           </video>
+          <button type="button" class="video-play" data-for="explainerVideo" aria-label="Play explainer motion graphics"><span aria-hidden="true">&#9654;</span></button>
           <figcaption>Explainer motion graphics &middot; Short-form</figcaption>
         </figure>
       </div>
@@ -527,107 +530,80 @@
 <script src="assets/js/main.js" defer></script>
 <script>
 (function(){
-  /* Video row: reels must autoplay muted on loop when scrolled into view.
-     Data files are large, so loading starts well before the section arrives
-     and runs one reel at a time (first reel starts fastest). Play is retried
-     on canplay, on re-entering the viewport, on tab return and on first
-     touch/click, because a single play() call can be rejected by the
-     browser and previously nothing ever tried again. */
+  /* Reels: silent (no audio track) muted autoplay on loop, inline.
+     Videos ship as base64 data files; src is set as a data URI directly
+     (blob object URLs are unreliable for video on iOS Safari).
+     All three load in parallel as soon as the page opens. If the phone
+     blocks autoplay (Low Power Mode / autoplay previews off), a big
+     play button stays on the reel and one tap starts it. */
   var items=[
     {id:'podcastVideo',src:'assets/js/podcast-video-data.js',key:'PODCAST_VIDEO_B64'},
     {id:'captionVideo',src:'assets/js/caption-video-data.js',key:'CAPTION_VIDEO_B64'},
     {id:'explainerVideo',src:'assets/js/explainer-video-data.js',key:'EXPLAINER_VIDEO_B64'}
   ];
-  var queue=[], loading=false;
 
   items.forEach(function(item){
     var v=document.getElementById(item.id); if(!v) return;
-    item.el=v; item.loaded=false; item.queued=false; item.visible=false; item.retries=0;
+    item.el=v; item.loaded=false; item.loading=false; item.visible=false;
+    item.btn=document.querySelector('.video-play[data-for="'+item.id+'"]');
     v.muted=true; v.defaultMuted=true; v.loop=true; v.autoplay=true;
-    v.playsInline=true; v.setAttribute('playsinline',''); v.setAttribute('muted','');
+    v.playsInline=true; v.setAttribute('playsinline','');
+    v.setAttribute('webkit-playsinline',''); v.setAttribute('muted','');
     v.preload='auto';
 
+    item.showBtn=function(show){ if(item.btn) item.btn.classList.toggle('show',!!show); };
+    item.showBtn(true);
+
     item.tryPlay=function(){
-      if(!item.loaded || !item.visible || document.hidden) return;
+      if(!item.loaded || document.hidden) return;
       if(!v.paused && !v.ended) return;
       v.muted=true;
-      var p;
-      try{ p=v.play(); }catch(e){ p=null; }
-      if(p&&p.catch) p.catch(function(){
-        if(item.retries<8){ item.retries++; setTimeout(item.tryPlay,700); }
-      });
+      var p; try{ p=v.play(); }catch(e){ p=null; }
+      if(p&&p.catch) p.catch(function(){ item.showBtn(true); });
     };
+    item.load=function(){
+      if(item.loaded||item.loading) return; item.loading=true;
+      var s=document.createElement('script'); s.src=item.src;
+      s.onload=function(){
+        item.loading=false;
+        var b=window[item.key]||'';
+        if(!b){ item.showBtn(true); return; }
+        v.src='data:video/mp4;base64,'+b;
+        item.loaded=true; v.load(); item.tryPlay();
+      };
+      s.onerror=function(){ item.loading=false; item.showBtn(true); };
+      document.body.appendChild(s);
+    };
+    item.start=function(){ item.load(); item.tryPlay(); };
+
     v.addEventListener('canplay',item.tryPlay);
     v.addEventListener('loadeddata',item.tryPlay);
-    v.addEventListener('playing',function(){ item.retries=0; });
-    v.addEventListener('pause',function(){
-      /* Resume if the browser paused it while it is on screen
-         (loop handles the ended case by itself). */
-      if(item.visible && item.loaded && !document.hidden && item.retries<8){
-        item.retries++; setTimeout(item.tryPlay,400);
-      }
-    });
-    v.addEventListener('click',function(){ item.retries=0; item.tryPlay(); });
+    v.addEventListener('playing',function(){ item.showBtn(false); });
+    v.addEventListener('pause',function(){ if(item.loaded) item.showBtn(true); });
+    v.addEventListener('error',function(){ item.showBtn(true); },true);
+    if(item.btn) item.btn.addEventListener('click',function(){ item.start(); });
+    v.addEventListener('click',function(){ if(v.paused) item.start(); });
   });
 
-  function pump(){
-    if(loading) return;
-    var item=queue.shift(); if(!item) return;
-    loading=true;
-    var s=document.createElement('script'); s.src=item.src;
-    s.onload=function(){
-      try{
-        var b=window[item.key]||''; var bin=atob(b); var bytes=new Uint8Array(bin.length);
-        for(var i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
-        item.el.src=URL.createObjectURL(new Blob([bytes],{type:'video/mp4'}));
-        item.loaded=true; item.el.load(); item.tryPlay();
-      }catch(e){}
-      loading=false; pump();
-    };
-    s.onerror=function(){ loading=false; item.queued=false; pump(); };
-    document.body.appendChild(s);
-  }
-  function enqueueAll(){
-    items.forEach(function(item){
-      if(item.el && !item.loaded && !item.queued){ item.queued=true; queue.push(item); }
-    });
-    pump();
-  }
-  function retryVisible(){
-    items.forEach(function(item){ if(item.el){ item.retries=0; item.tryPlay(); } });
-  }
+  function startAll(){ items.forEach(function(i){ if(i.el) i.start(); }); }
+  /* Load immediately, not on scroll: by the time the visitor reaches
+     the reels they are ready to play. */
+  startAll();
 
-  var section=document.getElementById('video-editing');
   if('IntersectionObserver' in window){
-    /* Start loading all three when the section is approaching, including
-       the third reel which sits clipped in the mobile side-scroll row and
-       would otherwise never load until side-scrolled to. */
-    var loadIO=new IntersectionObserver(function(es){
-      es.forEach(function(e){ if(e.isIntersecting){ enqueueAll(); loadIO.disconnect(); } });
-    },{rootMargin:'1400px 0px'});
-    if(section) loadIO.observe(section); else enqueueAll();
-
-    /* Play only while on screen; resume every time it comes back. */
-    var playIO=new IntersectionObserver(function(es){
+    var io=new IntersectionObserver(function(es){
       es.forEach(function(e){
         var item=items.filter(function(i){ return i.el===e.target; })[0];
         if(!item) return;
         item.visible=e.isIntersecting;
-        if(item.visible){ enqueueAll(); item.retries=0; item.tryPlay(); }
-        else if(item.loaded && !item.el.paused){ item.el.pause(); }
+        if(item.visible) item.start();
+        else if(item.loaded && !item.el.paused) item.el.pause();
       });
-    },{threshold:0});
-    items.forEach(function(item){ if(item.el) playIO.observe(item.el); });
-  }else{
-    items.forEach(function(item){ item.visible=true; });
-    enqueueAll();
+    },{threshold:0.15});
+    items.forEach(function(i){ if(i.el) io.observe(i.el); });
   }
-
-  document.addEventListener('visibilitychange',function(){ if(!document.hidden) retryVisible(); });
-  window.addEventListener('pageshow',retryVisible);
-  ['pointerdown','touchstart','keydown'].forEach(function(ev){
-    window.addEventListener(ev,retryVisible,{passive:true});
-  });
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden) startAll(); });
+  window.addEventListener('pageshow',startAll);
 })();
 </script>
 </body>
